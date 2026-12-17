@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flordilez Trocio (Flo) — Virtual Assistant & Remote Operations Specialist</title>
+  <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            sand: '#FAF8F5',
+            terracotta: {
+              50: '#FDF4F1',
+              100: '#FBE6DE',
+              500: '#C86D51',
+              600: '#B15A40',
+              700: '#924631',
+            },
+            sage: {
+              50: '#F3F6F4',
+              100: '#E2EBE5',
+              600: '#547362',
+              700: '#425B4D',
+            },
+            charcoal: '#1E242B',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Subtle scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Smooth card lift */
+    .service-card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .service-card:hover {
+      transform: translateY(-4px);
+    }
+  </style>
+</head>
+<body class="bg-sand text-charcoal dark:bg-[#111518] dark:text-[#EDF0F2] font-sans antialiased transition-colors duration-300 selection:bg-terracotta-100 selection:text-terracotta-700 dark:selection:bg-terracotta-700/40 dark:selection:text-terracotta-100">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="flex items-center gap-3 bg-charcoal dark:bg-white text-white dark:text-charcoal px-5 py-3.5 rounded-2xl shadow-xl border border-white/10 dark:border-black/10 text-sm font-medium">
+      <svg id="toast-icon" class="w-5 h-5 text-sage-100 dark:text-sage-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-message">Action completed</span>
+    </div>
+  </div>
+
+  <!-- Navigation Header -->
+  <header id="navbar" class="sticky top-0 z-40 w-full backdrop-blur-md bg-sand/85 dark:bg-[#111518]/85 border-b border-slate-200/70 dark:border-slate-800/70 transition-colors duration-300">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 h-16 sm:h-20 flex items-center justify-between">
+      <!-- Brand / Name -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-xl bg-charcoal dark:bg-terracotta-500 text-white font-display font-bold text-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          FT
+        </span>
+        <span class="font-display font-bold text-lg tracking-tight text-charcoal dark:text-white">
+          Flo<span class="text-terracotta-500">.</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600 dark:text-slate-300">
+        <a href="#about" class="hover:text-terracotta-500 dark:hover:text-terracotta-500 transition-colors">About</a>
+        <a href="#services" class="hover:text-terracotta-500 dark:hover:text-terracotta-500 transition-colors">Services</a>
+        <a href="#experience" class="hover:text-terracotta-500 dark:hover:text-terracotta-500 transition-colors">Experience</a>
+        <a href="#tools" class="hover:text-terracotta-500 dark:hover:text-terracotta-500 transition-colors">Tools</a>
+        <a href="#contact" class="hover:text-terracotta-500 dark:hover:text-terracotta-500 transition-colors">Contact</a>
+      </nav>
+
+      <!-- Actions: Theme Toggle + Mobile Menu Button -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Toggle dark mode"
+          class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#191F24] text-slate-700 dark:text-slate-200 hover:border-terracotta-500/50 transition-colors"
+        >
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+
+        <a
+          href="#contact"
+          class="hidden sm:inline-flex items-center px-4 py-2 rounded-xl bg-charcoal dark:bg-white text-white dark:text-charcoal text-sm font-medium hover:bg-terracotta-600 dark:hover:bg-terracotta-100 transition-colors"
+        >
+          Let's Talk
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Open menu"
+          class="md:hidden p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-[#191F24] text-slate-700 dark:text-slate-200"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200/70 dark:border-slate-800 bg-sand dark:bg-[#111518] px-5 py-4 space-y-2">
+      <a href="#about" class="mobile-link block py-2.5 px-3 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">About</a>
+      <a href="#services" class="mobile-link block py-2.5 px-3 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Services</a>
+      <a href="#experience" class="mobile-link block py-2.5 px-3 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Experience</a>
+      <a href="#tools" class="mobile-link block py-2.5 px-3 rounded-xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800">Tools</a>
+      <a href="#contact" class="mobile-link block py-2.5 px-3 rounded-xl text-sm font-medium text-terracotta-600 dark:text-terracotta-500 hover:bg-terracotta-50 dark:hover:bg-terracotta-500/10">Contact</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- 1. Hero Section -->
+    <section class="relative overflow-hidden pt-16 pb-20 sm:pt-24 sm:pb-28">
+      <!-- Subtle warm ambient glow -->
+      <div class="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-terracotta-100/60 dark:bg-terracotta-500/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute bottom-0 -left-24 w-80 h-80 rounded-full bg-sage-100/70 dark:bg-sage-600/10 blur-3xl"></div>
+
+      <div class="relative max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="max-w-3xl">
+          <!-- Availability Badge -->
+          <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-sage-50 dark:bg-sage-700/25 border border-sage-100 dark:border-sage-600/40 text-sage-700 dark:text-sage-100 text-xs sm:text-sm font-medium mb-7">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            </span>
+            Available for Remote Roles
+          </div>
+
+          <!-- Headline -->
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-[1.12] text-charcoal dark:text-white">
+            Hi, I’m <span class="text-terracotta-500">Flo</span> — Virtual Assistant &amp; Remote Operations Specialist.
+          </h1>
+
+          <!-- Subtitle -->
+          <p class="mt-6 text-lg sm:text-xl text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+            With <strong class="font-semibold text-charcoal dark:text-white">12+ years of experience</strong>, I help founders, executives, and growing teams stay organized, streamline operations, and focus on what matters most.
+          </p>
+
+          <!-- CTAs -->
+          <div class="mt-9 flex flex-wrap items-center gap-4">
+            <a
+              href="#contact"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-medium text-sm sm:text-base shadow-lg shadow-terracotta-500/20 transition-all hover:-translate-y-0.5"
+            >
+              Get in Touch
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+              </svg>
+            </a>
+            <a
+              href="#experience"
+              class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-charcoal dark:text-white hover:border-slate-300 dark:hover:border-slate-600 font-medium text-sm sm:text-base transition-all hover:-translate-y-0.5"
+            >
+              View Experience
+            </a>
+          </div>
+
+          <!-- Location micro-note -->
+          <div class="mt-8 flex items-center gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <svg class="w-4 h-4 text-terracotta-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>Flordilez Trocio • Cagayan de Oro City, Philippines (Global Time Zone Friendly)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. About & Quick Stats Bar -->
+    <section id="about" class="py-16 sm:py-20 border-t border-slate-200/70 dark:border-slate-800/70">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="reveal grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          <div class="lg:col-span-5">
+            <span class="text-xs font-semibold uppercase tracking-widest text-terracotta-500">About Me</span>
+            <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight text-charcoal dark:text-white">
+              Reliable operations behind every great team.
+            </h2>
+          </div>
+          <div class="lg:col-span-7 space-y-5 text-slate-600 dark:text-slate-300 leading-relaxed text-base sm:text-lg">
+            <p>
+              I am a detail-driven Virtual Assistant and Remote Operations Specialist with over a decade of hands-on experience supporting startups, executives, and distributed teams across multiple industries.
+            </p>
+            <p>
+              Whether it’s managing daily administrative workflows, curating research-backed newsletters, coordinating social media content, or performing structured data evaluation, I bring calm consistency, precision, and adaptability to every project.
+            </p>
+          </div>
+        </div>
+
+        <!-- Highlight Stats Bar -->
+        <div class="reveal mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div class="p-6 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="font-display font-extrabold text-3xl sm:text-4xl text-terracotta-500">12+</div>
+            <div class="mt-1.5 text-sm font-medium text-charcoal dark:text-white">Years Experience</div>
+            <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Proven remote track record</div>
+          </div>
+          <div class="p-6 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-sage-600 dark:text-sage-100">Remote-First</div>
+            <div class="mt-2 text-sm font-medium text-charcoal dark:text-white">Async &amp; Live Ready</div>
+            <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Flexible across time zones</div>
+          </div>
+          <div class="p-6 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal dark:text-white">Detail</div>
+            <div class="mt-2 text-sm font-medium text-charcoal dark:text-white">Oriented Execution</div>
+            <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Accuracy &amp; quality first</div>
+          </div>
+          <div class="p-6 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+            <div class="font-display font-extrabold text-2xl sm:text-3xl text-charcoal dark:text-white">Multi-Tool</div>
+            <div class="mt-2 text-sm font-medium text-charcoal dark:text-white">Proficient</div>
+            <div class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Fast learner &amp; adaptable</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Core Services / Expertise -->
+    <section id="services" class="py-16 sm:py-24 bg-white/60 dark:bg-[#151A1E]/70 border-y border-slate-200/70 dark:border-slate-800/70">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="reveal max-w-2xl mb-12">
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta-500">Core Services</span>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight text-charcoal dark:text-white">
+            How I help your team move faster
+          </h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-400">
+            Structured, dependable support tailored to your workflows, tools, and priorities.
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          <!-- Service 1 -->
+          <div class="reveal service-card p-7 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 hover:border-terracotta-500/40 dark:hover:border-terracotta-500/40 shadow-sm hover:shadow-md">
+            <div class="w-12 h-12 rounded-xl bg-terracotta-50 dark:bg-terracotta-500/15 text-terracotta-600 dark:text-terracotta-500 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-charcoal dark:text-white">
+              Remote Admin Ops &amp; Executive Support
+            </h3>
+            <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Inbox and calendar management, scheduling, travel coordination, document organization, and dependable day-to-day operational assistance.
+            </p>
+          </div>
+
+          <!-- Service 2 -->
+          <div class="reveal service-card p-7 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 hover:border-terracotta-500/40 dark:hover:border-terracotta-500/40 shadow-sm hover:shadow-md">
+            <div class="w-12 h-12 rounded-xl bg-sage-50 dark:bg-sage-600/20 text-sage-600 dark:text-sage-100 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7 8h10M7 12h4m1 8l-4-4H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-3l-4 4z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-charcoal dark:text-white">
+              Social Media Scheduling &amp; Content Management
+            </h3>
+            <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Multi-platform posting, content calendar upkeep, repurposing assets, and consistent audience engagement to keep your brand active.
+            </p>
+          </div>
+
+          <!-- Service 3 -->
+          <div class="reveal service-card p-7 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 hover:border-terracotta-500/40 dark:hover:border-terracotta-500/40 shadow-sm hover:shadow-md">
+            <div class="w-12 h-12 rounded-xl bg-terracotta-50 dark:bg-terracotta-500/15 text-terracotta-600 dark:text-terracotta-500 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-charcoal dark:text-white">
+              Newsletter Copywriting &amp; Research
+            </h3>
+            <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Curating relevant industry articles, writing concise AI and tech summaries, and drafting engaging newsletter copy that readers look forward to.
+            </p>
+          </div>
+
+          <!-- Service 4 -->
+          <div class="reveal service-card p-7 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 hover:border-terracotta-500/40 dark:hover:border-terracotta-500/40 shadow-sm hover:shadow-md">
+            <div class="w-12 h-12 rounded-xl bg-sage-50 dark:bg-sage-600/20 text-sage-600 dark:text-sage-100 flex items-center justify-center mb-5">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <h3 class="font-display font-bold text-lg text-charcoal dark:text-white">
+              Contact &amp; Lead Research
+            </h3>
+            <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              Structured database building, CRM hygiene, contact verification, and thorough outreach preparation so your pipeline stays clean and actionable.
+            </p>
+          </div>
+
+          <!-- Service 5 -->
+          <div class="reveal service-card p-7 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 hover:border-terracotta-500/40 dark:hover:border-terracotta-500/40 shadow-sm hover:shadow-md sm:col-span-2 lg:col-span-2">
+            <div class="flex flex-col sm:flex-row sm:items-start gap-5">
+              <div class="w-12 h-12 shrink-0 rounded-xl bg-terracotta-50 dark:bg-terracotta-500/15 text-terracotta-600 dark:text-terracotta-500 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-lg text-charcoal dark:text-white">
+                  Data Annotation &amp; Quality Evaluation
+                </h3>
+                <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-xl">
+                  Detail-intensive technical tasks including clip creation, robotics data annotation, structured QA reviews, and guideline-aligned quality evaluation with high accuracy standards.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Experience Timeline -->
+    <section id="experience" class="py-16 sm:py-24">
+      <div class="max-w-4xl mx-auto px-5 sm:px-8">
+        <div class="reveal mb-12">
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta-500">Experience</span>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight text-charcoal dark:text-white">
+            Career Timeline
+          </h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-400">
+            Selected roles across remote operations, editorial research, content management, and AI data evaluation.
+          </p>
+        </div>
+
+        <div class="relative border-l-2 border-slate-200 dark:border-slate-800 ml-3 sm:ml-4 space-y-10">
+          <!-- Role 1 -->
+          <div class="reveal relative pl-8 sm:pl-10">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-terracotta-500 ring-4 ring-sand dark:ring-[#111518]"></span>
+            <div class="p-6 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg sm:text-xl text-charcoal dark:text-white">
+                  The Berkner Group (CRB Startups LLC)
+                </h3>
+                <span class="px-3 py-1 rounded-full bg-sage-50 dark:bg-sage-600/20 text-sage-700 dark:text-sage-100 text-xs font-semibold">
+                  Ongoing
+                </span>
+              </div>
+              <div class="text-sm font-medium text-terracotta-600 dark:text-terracotta-500 mb-3">
+                Remote Operations &amp; Virtual Assistant
+              </div>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Supporting ongoing remote administrative and operational workflows with high reliability. Recognized for consistent performance, attention to detail, and long-term loyalty to the team.
+              </p>
+            </div>
+          </div>
+
+          <!-- Role 2 -->
+          <div class="reveal relative pl-8 sm:pl-10">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-600 ring-4 ring-sand dark:ring-[#111518]"></span>
+            <div class="p-6 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg sm:text-xl text-charcoal dark:text-white">
+                  Virtasant
+                </h3>
+                <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">
+                  Editorial &amp; Research
+                </span>
+              </div>
+              <div class="text-sm font-medium text-terracotta-600 dark:text-terracotta-500 mb-3">
+                Research &amp; Newsletter Contributor
+              </div>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Contributed to the <span class="font-medium text-charcoal dark:text-white">Expert Intelligence Newsletter</span>, researching and summarizing emerging AI innovations and industry developments into clear, digestible copy.
+              </p>
+            </div>
+          </div>
+
+          <!-- Role 3 -->
+          <div class="reveal relative pl-8 sm:pl-10">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-600 ring-4 ring-sand dark:ring-[#111518]"></span>
+            <div class="p-6 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg sm:text-xl text-charcoal dark:text-white">
+                  FindTheADHDGirls.org
+                </h3>
+                <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">
+                  Content &amp; Social
+                </span>
+              </div>
+              <div class="text-sm font-medium text-terracotta-600 dark:text-terracotta-500 mb-3">
+                Social Media &amp; Content Management
+              </div>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Managed social media scheduling, drafted newsletter copy, and coordinated promotion of the organization’s community resource repository across platforms.
+              </p>
+            </div>
+          </div>
+
+          <!-- Role 4 -->
+          <div class="reveal relative pl-8 sm:pl-10">
+            <span class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-slate-300 dark:bg-slate-600 ring-4 ring-sand dark:ring-[#111518]"></span>
+            <div class="p-6 rounded-2xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <h3 class="font-display font-bold text-lg sm:text-xl text-charcoal dark:text-white">
+                  Remotasks / Outlier
+                </h3>
+                <span class="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium">
+                  Technical &amp; QA
+                </span>
+              </div>
+              <div class="text-sm font-medium text-terracotta-600 dark:text-terracotta-500 mb-3">
+                Technical Tasks &amp; Robotics Data Annotation
+              </div>
+              <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
+                Executed detailed technical evaluation workflows for the <span class="font-medium text-charcoal dark:text-white">EGO Project</span>, focusing on clip creation, robotics data annotation, and quality assurance.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Tools & Platforms Grid -->
+    <section id="tools" class="py-16 sm:py-20 bg-white/60 dark:bg-[#151A1E]/70 border-y border-slate-200/70 dark:border-slate-800/70">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8">
+        <div class="reveal text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-semibold uppercase tracking-widest text-terracotta-500">Tech Stack</span>
+          <h2 class="mt-3 font-display font-bold text-3xl sm:text-4xl tracking-tight text-charcoal dark:text-white">
+            Tools &amp; Platforms
+          </h2>
+          <p class="mt-3 text-slate-600 dark:text-slate-400">
+            Comfortable stepping straight into your existing systems—and quick to adopt new ones.
+          </p>
+        </div>
+
+        <div class="reveal flex flex-wrap justify-center gap-3 sm:gap-4 max-w-4xl mx-auto">
+          <span class="px-4 py-2.5 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-sm font-medium text-charcoal dark:text-slate-100 shadow-sm">
+            Google Sheets <span class="text-slate-400 dark:text-slate-500 font-normal">(Advanced Formulas)</span>
+          </span>
+          <span class="px-4 py-2.5 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-sm font-medium text-charcoal dark:text-slate-100 shadow-sm">
+            Google Docs &amp; Drive
+          </span>
+          <span class="px-4 py-2.5 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-sm font-medium text-charcoal dark:text-slate-100 shadow-sm">
+            Microsoft 365
+          </span>
+          <span class="px-4 py-2.5 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-sm font-medium text-charcoal dark:text-slate-100 shadow-sm">
+            Hubstaff
+          </span>
+          <span class="px-4 py-2.5 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-sm font-medium text-charcoal dark:text-slate-100 shadow-sm">
+            PayPal
+          </span>
+          <span class="px-4 py-2.5 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-sm font-medium text-charcoal dark:text-slate-100 shadow-sm">
+            Upwork
+          </span>
+          <span class="px-4 py-2.5 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-sm font-medium text-charcoal dark:text-slate-100 shadow-sm">
+            Social Media Schedulers
+          </span>
+          <span class="px-4 py-2.5 rounded-2xl bg-sand dark:bg-[#191F24] border border-slate-200 dark:border-slate-700 text-sm font-medium text-charcoal dark:text-slate-100 shadow-sm">
+            Loom
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Contact Section -->
+    <section id="contact" class="py-16 sm:py-24">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8">
+        <div class="reveal rounded-3xl bg-white dark:bg-[#191F24] border border-slate-200/80 dark:border-slate-800 shadow-lg shadow-slate-200/40 dark:shadow-none overflow-hidden">
+          <div class="grid md:grid-cols-12">
+            <!-- Left Info Column -->
+            <div class="md:col-span-5 p-8 sm:p-10 bg-charcoal dark:bg-[#111518] text-white flex flex-col justify-between gap-8">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-widest text-terracotta-500">Contact</span>
+                <h2 class="mt-3 font-display font-bold text-3xl tracking-tight">
+                  Let’s work together.
+                </h2>
+                <p class="mt-4 text-sm text-slate-300 leading-relaxed">
+                  Looking for a reliable remote partner to keep your operations running smoothly? Send a message or copy my email below.
+                </p>
+
+                <!-- Email Copy Button -->
+                <div class="mt-8">
+                  <div class="text-xs uppercase tracking-wider text-slate-400 mb-2">Direct Email</div>
+                  <button
+                    id="copy-email-btn"
+                    type="button"
+                    data-email="flo.trocio@example.com"
+                    class="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-sm font-medium transition-colors"
+                  >
+                    <span class="truncate">flo.trocio@example.com</span>
+                    <svg class="w-4 h-4 shrink-0 text-terracotta-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                  </button>
+                  <p class="mt-1.5 text-xs text-slate-400">Click to copy email address</p>
+                </div>
+              </div>
+
+              <!-- Location Badge -->
+              <div class="inline-flex items-start gap-2.5 p-3.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">
+                <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+                <span>Cagayan de Oro City, Philippines — flexible with global time zones.</span>
+              </div>
+            </div>
+
+            <!-- Right Form Column -->
+            <div class="md:col-span-7 p-8 sm:p-10">
+              <form id="contact-form" class="space-y-5">
+                <div>
+                  <label for="name" class="block text-sm font-medium text-charcoal dark:text-slate-200 mb-1.5">Your Name</label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    required
+                    placeholder="Alex Morgan"
+                    class="w-full px-4 py-3 rounded-xl bg-sand dark:bg-[#111518] border border-slate-200 dark:border-slate-700 text-charcoal dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-terracotta-500/40 focus:border-terracotta-500 transition"
+                  />
+                </div>
+                <div>
+                  <label for="email" class="block text-sm font-medium text-charcoal dark:text-slate-200 mb-1.5">Email Address</label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    placeholder="alex@company.com"
+                    class="w-full px-4 py-3 rounded-xl bg-sand dark:bg-[#111518] border border-slate-200 dark:border-slate-700 text-charcoal dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-terracotta-500/40 focus:border-terracotta-500 transition"
+                  />
+                </div>
+                <div>
+                  <label for="message" class="block text-sm font-medium text-charcoal dark:text-slate-200 mb-1.5">How can I help?</label>
+                  <textarea
+                    id="message"
+                    name="message"
+                    rows="4"
+                    required
+                    placeholder="Tell me a bit about your role, project, or team..."
+                    class="w-full px-4 py-3 rounded-xl bg-sand dark:bg-[#111518] border border-slate-200 dark:border-slate-700 text-charcoal dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-terracotta-500/40 focus:border-terracotta-500 transition resize-none"
+                  ></textarea>
+                </div>
+                <button
+                  type="submit"
+                  class="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-terracotta-500 hover:bg-terracotta-600 text-white font-medium shadow-md shadow-terracotta-500/20 transition-all hover:-translate-y-0.5"
+                >
+                  Send Message
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                  </svg>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 7. Minimal Footer -->
+  <footer class="py-8 border-t border-slate-200/70 dark:border-slate-800/70">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500 dark:text-slate-400">
+      <p>&copy; 2026 Flordilez Trocio. All rights reserved.</p>
+      <a href="#top" class="hover:text-terracotta-500 transition-colors">Back to top &uarr;</a>
+    </div>
+  </footer>
+
+  <!-- Interactive Scripts -->
+  <script>
+    // Dark / Light Mode Toggle with localStorage persistence
+    const themeToggle = document.getElementById('theme-toggle');
+    const htmlEl = document.documentElement;
+
+    if (
+      localStorage.getItem('theme') === 'dark' ||
+      (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    ) {
+      htmlEl.classList.add('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Mobile Menu Toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-link').forEach((link) => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 3200);
+    }
+
+    // Copy Email to Clipboard (using execCommand fallback for iframe compatibility)
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    copyEmailBtn.addEventListener('click', () => {
+      const email = copyEmailBtn.getAttribute('data-email');
+      const tempInput = document.createElement('input');
+      tempInput.value = email;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Email copied to clipboard: ' + email);
+      } catch (err) {
+        showToast('Email: ' + email);
+      }
+      document.body.removeChild(tempInput);
+    });
+
+    // Contact Form Submission
+    const contactForm = document.getElementById('contact-form');
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      showToast(`Thanks, ${name || 'there'}! Your message has been sent.`);
+      contactForm.reset();
+    });
+
+    // Scroll Reveal Animation using IntersectionObserver
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+  </script>
+</body>
+</html>
